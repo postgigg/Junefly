@@ -1331,3 +1331,194 @@ textarea.form-input {
   color: var(--text-secondary);
   margin-top: 2px;
 }
+
+/* =============================================================
+   NAVIGATION (nav.html partial classes)
+   ============================================================= */
+.nav {
+  background: var(--bg-surface, #1E222D);
+  border-bottom: 1px solid var(--border, rgba(54,58,69,0.6));
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.nav__logo {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  text-decoration: none;
+}
+.nav__logo-signal {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+}
+.nav__logo-fm {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+}
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.nav__links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.nav__link {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary, #787B86);
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: color 150ms, background 150ms;
+  text-decoration: none;
+}
+.nav__link:hover {
+  color: var(--text-primary, #D1D5DB);
+  background: rgba(255,255,255,0.04);
+}
+.nav__link--active {
+  color: var(--accent, #2962FF);
+}
+.nav__auth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav__dropdown {
+  position: relative;
+}
+.nav__dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.nav__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--accent, #2962FF);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.nav__dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: var(--bg-elevated, #262B3D);
+  border: 1px solid var(--border, rgba(54,58,69,0.6));
+  border-radius: 6px;
+  padding: 4px;
+  min-width: 180px;
+  z-index: 200;
+}
+.nav__dropdown:hover .nav__dropdown-menu,
+.nav__dropdown:focus-within .nav__dropdown-menu {
+  display: block;
+}
+.nav__dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: var(--text-primary, #D1D5DB);
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nav__dropdown-item:hover {
+  background: rgba(255,255,255,0.05);
+}
+.nav__dropdown-item--danger {
+  color: var(--negative, #EF5350);
+}
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.nav-toggle span {
+  width: 20px;
+  height: 2px;
+  background: var(--text-primary, #D1D5DB);
+  border-radius: 1px;
+}
+@media (max-width: 768px) {
+  .nav-toggle { display: flex; }
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    background: var(--bg-surface, #1E222D);
+    border-bottom: 1px solid var(--border, rgba(54,58,69,0.6));
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+  }
+  .nav-menu.nav-menu-open { display: flex; }
+  .nav__links { flex-direction: column; }
+}
+
+/* =============================================================
+   FOOTER (footer.html partial classes)
+   ============================================================= */
+.footer {
+  background: var(--bg-surface, #1E222D);
+  border-top: 1px solid var(--border, rgba(54,58,69,0.6));
+  padding: 32px 0;
+  margin-top: 60px;
+}
+.footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.footer__disclaimer p {
+  font-size: 0.8rem;
+  color: var(--text-muted, #4A4E59);
+  line-height: 1.5;
+}
+.footer__links {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.footer__link {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #787B86);
+  text-decoration: none;
+  transition: color 150ms;
+}
+.footer__link:hover {
+  color: var(--accent, #2962FF);
+}
+.footer__meta {
+  font-size: 0.75rem;
+  color: var(--text-muted, #4A4E59);
+}
