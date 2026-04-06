@@ -1332,6 +1332,67 @@ textarea.form-input {
   margin-top: 2px;
 }
 
+/* ── Template class aliases (HTML uses single-dash, CSS had BEM) ── */
+.btn-sm { font-size: var(--text-xs); padding: var(--sp-1) var(--sp-2); }
+.btn-block { display: flex; width: 100%; }
+.text-sm { font-size: 0.8rem !important; }
+.text-secondary { color: var(--text-secondary) !important; }
+.text-muted { color: var(--text-muted) !important; }
+.text-positive { color: var(--positive) !important; }
+.text-negative { color: var(--negative) !important; }
+.text-warning { color: var(--warning) !important; }
+.text-right { text-align: right !important; }
+.text-center { text-align: center !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
+.price { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; font-weight: 600; color: #fff; }
+
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+.form-select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+.table-responsive { overflow-x: auto; }
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.card h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.card p { margin-bottom: 8px; }
+.card code {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  background: var(--bg-primary);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.card h3, .card h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 16px 0 8px;
+}
+.card ul { margin-left: 20px; }
+.card ul li { padding: 3px 0; font-size: 0.9rem; list-style: disc; color: var(--text-secondary); }
+.card ul li strong { color: var(--text-primary); }
+.card ol { margin-left: 20px; }
+.card ol li { padding: 3px 0; font-size: 0.9rem; list-style: decimal; color: var(--text-secondary); }
+.card a { color: var(--accent); }
+.card a:hover { text-decoration: underline; }
+
 /* =============================================================
    NAVIGATION (nav.html partial classes)
    ============================================================= */
@@ -1342,11 +1403,15 @@ textarea.form-input {
   top: 0;
   z-index: 100;
 }
-.nav__inner {
-  display: flex;
+.nav__inner,
+.nav__inner.container {
+  display: flex !important;
   align-items: center;
   justify-content: space-between;
   height: 56px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
 }
 .nav__logo {
   display: flex;
