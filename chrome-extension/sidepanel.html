@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignalFM Signals</title>
+
+  <!-- JetBrains Mono for numeric data -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+
+  <style>
+    /* ================================================================
+       Midnight Terminal Theme -- Side Panel
+       ================================================================ */
+
+    :root {
+      --bg:           #131722;
+      --bg-surface:   #1E222D;
+      --bg-elevated:  #252A37;
+      --bg-hover:     #2A3042;
+
+      --text-primary:   #D1D5DB;
+      --text-secondary: #9CA3AF;
+      --text-muted:     #6B7280;
+
+      --accent:       #2962FF;
+      --accent-hover: #1E50D8;
+      --positive:     #26A69A;
+      --negative:     #EF5350;
+      --warning:      #FFD740;
+
+      --border:       #2A2E39;
+      --radius:       6px;
+      --space:        4px;
+
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    /* ── Reset ──────────────────────────────────────────────── */
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+
+    /* ── Scrollbar ──────────────────────────────────────────── */
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-elevated);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--bg-hover); }
+
+    /* ── Status Bar (top) ───────────────────────────────────── */
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--space) * 2) calc(var(--space) * 3);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      gap: calc(var(--space) * 2);
+      flex-shrink: 0;
+    }
+
+    .status-bar__left {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--space) * 2);
+    }
+
+    .status-bar__right {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-dot--connected { background: var(--positive); box-shadow: 0 0 6px var(--positive); }
+    .status-dot--error     { background: var(--negative); box-shadow: 0 0 6px var(--negative); }
+    .status-dot--loading   { background: var(--warning); animation: pulse 1.2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.4; }
+    }
+
+    .status-label {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    /* ── Header bar ─────────────────────────────────────────── */
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--space) * 2) calc(var(--space) * 3);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .header__brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-primary);
+    }
+
+    .header__brand span {
+      color: var(--accent);
+    }
+
+    .header__actions {
+      display: flex;
+      gap: calc(var(--space) * 2);
+    }
+
+    /* ── Buttons ────────────────────────────────────────────── */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--space) * 1.5);
+      padding: calc(var(--space) * 1.5) calc(var(--space) * 3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--text-muted);
+    }
+
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn--sm {
+      padding: var(--space) calc(var(--space) * 2);
+      font-size: 0.75rem;
+    }
+
+    .btn--block {
+      width: 100%;
+    }
+
+    .btn--icon {
+      padding: calc(var(--space) * 1.5);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+    .btn--icon:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    /* ── Login View ─────────────────────────────────────────── */
+
+    .login-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--space) * 6);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .login-card h2 {
+      text-align: center;
+      margin-bottom: calc(var(--space) * 4);
+      font-size: 1.15rem;
+    }
+
+    .login-card h2 span { color: var(--accent); }
+
+    .form-group {
+      margin-bottom: calc(var(--space) * 3);
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: var(--space);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: calc(var(--space) * 2) calc(var(--space) * 2.5);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      transition: border-color 0.15s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--space) * 2);
+      margin: calc(var(--space) * 3) 0;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .login-error {
+      padding: calc(var(--space) * 2);
+      border-radius: var(--radius);
+      background: rgba(239, 83, 80, 0.12);
+      border: 1px solid rgba(239, 83, 80, 0.3);
+      color: var(--negative);
+      font-size: 0.8rem;
+      margin-bottom: calc(var(--space) * 3);
+      display: none;
+    }
+
+    .login-error.visible { display: block; }
+
+    /* ── Signal Feed (main scrollable area) ─────────────────── */
+
+    .feed-view {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .feed-view.active {
+      display: flex;
+    }
+
+    .login-view.active {
+      display: flex;
+    }
+
+    .login-view {
+      display: none;
+    }
+
+    .feed-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: calc(var(--space) * 2) calc(var(--space) * 3);
+    }
+
+    /* ── Signal Card ────────────────────────────────────────── */
+
+    .signal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: calc(var(--space) * 2);
+      transition: border-color 0.15s;
+      overflow: hidden;
+    }
+
+    .signal-card:hover {
+      border-color: var(--bg-hover);
+    }
+
+    .signal-card--stale {
+      border-left: 3px solid var(--warning);
+    }
+
+    .signal-card__header {
+      padding: calc(var(--space) * 2) calc(var(--space) * 2.5);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .signal-card__title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--space) * 2);
+    }
+
+    .signal-card__name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .signal-card__price {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .signal-card__meta {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--space) * 2);
+      margin-top: calc(var(--space) * 0.5);
+    }
+
+    .signal-card__freshness {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .signal-card__stale-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--warning);
+      letter-spacing: 0.04em;
+    }
+
+    .signal-card__expand-icon {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+      margin-left: auto;
+    }
+
+    .signal-card.expanded .signal-card__expand-icon {
+      transform: rotate(180deg);
+    }
+
+    /* ── Collapsible body ──────────────────────────────────── */
+
+    .signal-card__body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .signal-card.expanded .signal-card__body {
+      max-height: 800px;
+    }
+
+    .signal-card__body-inner {
+      padding: 0 calc(var(--space) * 2.5) calc(var(--space) * 2.5);
+    }
+
+    /* ── Horizon Tabs ──────────────────────────────────────── */
+
+    .horizon-tabs {
+      display: flex;
+      gap: 2px;
+      margin-bottom: calc(var(--space) * 2);
+      background: var(--bg);
+      border-radius: var(--radius);
+      padding: 2px;
+    }
+
+    .horizon-tab {
+      flex: 1;
+      padding: calc(var(--space) * 1) 0;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: calc(var(--radius) - 2px);
+      transition: all 0.15s;
+    }
+
+    .horizon-tab:hover {
+      color: var(--text-secondary);
+    }
+
+    .horizon-tab.active {
+      background: var(--bg-elevated);
+      color: var(--accent);
+    }
+
+    /* ── Horizon content panels ────────────────────────────── */
+
+    .horizon-panel {
+      display: none;
+    }
+
+    .horizon-panel.active {
+      display: block;
+    }
+
+    /* ── Forecast summary line ─────────────────────────────── */
+
+    .forecast-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: calc(var(--space) * 1.5);
+      font-size: 0.78rem;
+    }
+
+    .forecast-row__label {
+      color: var(--text-secondary);
+    }
+
+    .forecast-row__value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* ── Confidence badges ─────────────────────────────────── */
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px calc(var(--space) * 1.5);
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .badge--high {
+      background: rgba(38, 166, 154, 0.15);
+      color: var(--positive);
+      border: 1px solid rgba(38, 166, 154, 0.3);
+    }
+
+    .badge--medium {
+      background: rgba(41, 98, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(41, 98, 255, 0.3);
+    }
+
+    .badge--low {
+      background: rgba(239, 83, 80, 0.15);
+      color: var(--negative);
+      border: 1px solid rgba(239, 83, 80, 0.3);
+    }
+
+    /* ── Probability Bars ──────────────────────────────────── */
+
+    .prob-bars {
+      margin-bottom: calc(var(--space) * 2);
+    }
+
+    .prob-bar {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--space) * 1.5);
+      margin-bottom: 3px;
+    }
+
+    .prob-bar--current {
+      position: relative;
+    }
+
+    .prob-bar--current::before {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .prob-bar__level {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      width: 36px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .prob-bar__track {
+      flex: 1;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .prob-bar__fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .prob-bar__pct {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      width: 38px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── Covariate Pills ───────────────────────────────────── */
+
+    .covariates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--space) * 1);
+      margin-top: calc(var(--space) * 1.5);
+      padding-top: calc(var(--space) * 1.5);
+      border-top: 1px solid var(--border);
+    }
+
+    .cov-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--space) * 0.5);
+      padding: 1px calc(var(--space) * 1.5);
+      background: var(--bg);
+      border-radius: calc(var(--radius) - 2px);
+      font-size: 0.65rem;
+    }
+
+    .cov-pill__key {
+      color: var(--text-muted);
+    }
+
+    .cov-pill__val {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ── Data footer on each card ──────────────────────────── */
+
+    .signal-card__footer {
+      padding: calc(var(--space) * 1) calc(var(--space) * 2.5);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Empty / loading states ─────────────────────────────── */
+
+    .empty-state {
+      text-align: center;
+      padding: calc(var(--space) * 10) calc(var(--space) * 4);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin-bottom: calc(var(--space) * 2);
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .empty-state p {
+      font-size: 0.8rem;
+    }
+
+    .loading-spinner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--space) * 10);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Accuracy Summary (bottom) ──────────────────────────── */
+
+    .accuracy-bar {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: calc(var(--space) * 2) calc(var(--space) * 3);
+    }
+
+    .accuracy-bar__title {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: calc(var(--space) * 1);
+    }
+
+    .accuracy-bar__stats {
+      display: flex;
+      gap: calc(var(--space) * 4);
+    }
+
+    .accuracy-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .accuracy-stat__value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .accuracy-stat__label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Settings dropdown ──────────────────────────────────── */
+
+    .settings-dropdown {
+      position: relative;
+    }
+
+    .settings-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-width: 200px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .settings-menu.open {
+      display: block;
+    }
+
+    .settings-menu__item {
+      display: block;
+      width: 100%;
+      padding: calc(var(--space) * 2) calc(var(--space) * 3);
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .settings-menu__item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .settings-menu__divider {
+      height: 1px;
+      background: var(--border);
+      margin: calc(var(--space) * 1) 0;
+    }
+
+    .settings-menu__item--danger {
+      color: var(--negative);
+    }
+
+    .settings-menu__item--danger:hover {
+      background: rgba(239, 83, 80, 0.1);
+    }
+
+    .api-url-group {
+      padding: calc(var(--space) * 2) calc(var(--space) * 3);
+    }
+
+    .api-url-group label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: calc(var(--space) * 0.5);
+    }
+
+    .api-url-group .form-input {
+      font-size: 0.75rem;
+      padding: calc(var(--space) * 1) calc(var(--space) * 1.5);
+      font-family: var(--font-mono);
+    }
+
+    /* ── Tier badge in header ───────────────────────────────── */
+
+    .tier-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px calc(var(--space) * 1.5);
+      border-radius: calc(var(--radius) - 2px);
+      background: rgba(41, 98, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(41, 98, 255, 0.3);
+    }
+
+    /* ── Signal count badge ─────────────────────────────────── */
+
+    .signal-count {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: calc(var(--space) * 1) calc(var(--space) * 3);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .signal-count__num {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    /* ── Refresh button animation ───────────────────────────── */
+
+    .btn--refresh.refreshing svg {
+      animation: spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       STATUS BAR
+       ============================================================ -->
+  <div class="status-bar" id="status-bar">
+    <div class="status-bar__left">
+      <span class="status-dot status-dot--loading" id="status-dot"></span>
+      <span class="status-label" id="status-label">Connecting...</span>
+    </div>
+    <div class="status-bar__right" id="status-time">--</div>
+  </div>
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <div class="header">
+    <div class="header__brand">Signal<span>FM</span></div>
+    <div class="header__actions">
+      <span class="tier-badge" id="tier-badge" style="display: none;">FREE</span>
+      <button class="btn btn--icon btn--refresh" id="btn-refresh" title="Refresh signals">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path>
+        </svg>
+      </button>
+      <div class="settings-dropdown">
+        <button class="btn btn--icon" id="btn-settings" title="Settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path>
+          </svg>
+        </button>
+        <div class="settings-menu" id="settings-menu">
+          <div class="api-url-group">
+            <label for="api-url-input">API URL</label>
+            <input type="text" class="form-input" id="api-url-input"
+                   value="http://localhost:8000" placeholder="http://localhost:8000">
+          </div>
+          <div class="settings-menu__divider"></div>
+          <button class="settings-menu__item" id="btn-save-settings">Save API URL</button>
+          <button class="settings-menu__item" id="btn-open-dashboard">Open Dashboard</button>
+          <div class="settings-menu__divider"></div>
+          <button class="settings-menu__item settings-menu__item--danger" id="btn-logout">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       LOGIN VIEW
+       ============================================================ -->
+  <div class="login-view active" id="login-view">
+    <div class="login-card">
+      <h2>Sign in to <span>SignalFM</span></h2>
+
+      <div class="login-error" id="login-error"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" class="form-input" id="login-email"
+                 placeholder="you@example.com" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" class="form-input" id="login-password"
+                 placeholder="Your password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block">Log In</button>
+      </form>
+
+      <div class="login-divider"><span>or</span></div>
+
+      <div class="form-group">
+        <label for="login-apikey">API Key</label>
+        <input type="text" class="form-input mono" id="login-apikey"
+               placeholder="sfm_xxxxxxxxxxxx" autocomplete="off">
+      </div>
+      <button class="btn btn--block" id="btn-apikey-login">Authenticate with API Key</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FEED VIEW (signals)
+       ============================================================ -->
+  <div class="feed-view" id="feed-view">
+
+    <div class="signal-count" id="signal-count">
+      <span>Signals: <span class="signal-count__num" id="signal-count-num">--</span></span>
+      <span id="signal-limited" style="display: none; color: var(--warning); font-size: 0.65rem;">
+        Free tier limited
+      </span>
+    </div>
+
+    <div class="feed-scroll" id="feed-scroll">
+      <!-- Loading state -->
+      <div class="loading-spinner" id="feed-loading">
+        <div class="spinner"></div>
+      </div>
+      <!-- Signal cards injected here -->
+      <div id="signals-container"></div>
+      <!-- Empty state -->
+      <div class="empty-state" id="feed-empty" style="display: none;">
+        <h3>No signals yet</h3>
+        <p>Signals are generated daily after market close (5:30 PM ET).</p>
+      </div>
+    </div>
+
+    <!-- ── Accuracy summary (bottom) ── -->
+    <div class="accuracy-bar" id="accuracy-bar" style="display: none;">
+      <div class="accuracy-bar__title">Track Record</div>
+      <div class="accuracy-bar__stats">
+        <div class="accuracy-stat">
+          <span class="accuracy-stat__value mono" id="acc-brier">--</span>
+          <span class="accuracy-stat__label">Brier Score</span>
+        </div>
+        <div class="accuracy-stat">
+          <span class="accuracy-stat__value mono" id="acc-settled">--</span>
+          <span class="accuracy-stat__label">Settled</span>
+        </div>
+        <div class="accuracy-stat">
+          <span class="accuracy-stat__value mono" id="acc-pending">--</span>
+          <span class="accuracy-stat__label">Pending</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

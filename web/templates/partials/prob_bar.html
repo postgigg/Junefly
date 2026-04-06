@@ -1,0 +1,44 @@
+{# ── Probability bar visualization ──
+   Receives:
+     level_label  — display label for the price level (e.g. "85¢", "90¢")
+     level_value  — numeric value of the level
+     prob         — probability 0-1
+     current_price — current contract price (for marker)
+#}
+{% set pct = (prob * 100) | round(1) %}
+{% set is_current = (level_value is defined and current_price is defined and
+                     (level_value - current_price) | abs < 0.5) %}
+
+<div class="prob-bar {% if is_current %}prob-bar--current{% endif %}">
+
+  {# Level label (left) #}
+  <span class="prob-bar__level">{{ level_label }}</span>
+
+  {# Bar track #}
+  <div class="prob-bar__track" aria-hidden="true">
+    <div
+      class="prob-bar__fill"
+      style="width: {{ pct }}%;
+        {% if pct >= 65 %}
+          background: #00C853;
+        {% elif pct >= 45 %}
+          background: #69F0AE;
+        {% elif pct >= 30 %}
+          background: #FFD740;
+        {% elif pct >= 15 %}
+          background: #FF6D00;
+        {% else %}
+          background: #FF1744;
+        {% endif %}"
+    ></div>
+
+    {# Current-price marker #}
+    {% if is_current %}
+      <span class="prob-bar__marker" aria-label="Current price level"></span>
+    {% endif %}
+  </div>
+
+  {# Percentage value (right) #}
+  <span class="prob-bar__pct mono">{{ "%.1f" | format(pct) }}%</span>
+
+</div>

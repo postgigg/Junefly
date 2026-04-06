@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Help — SignalFM{% endblock %}
+
+{% block content %}
+<div class="container page-help">
+  <h1>Help &amp; FAQ</h1>
+
+  <!-- How to Read Signals -->
+  <div class="card">
+    <h2>How to read probability signals</h2>
+    <p>
+      Each signal shows the probability that an asset's price will be
+      <strong>above</strong> a given level at a specific time horizon.
+    </p>
+    <div class="help-example">
+      <p class="mono">Above $68: 72.3%</p>
+      <p class="text-secondary">
+        This means the model estimates a 72.3% chance that the asset
+        will settle above $68 at the given horizon. On Kalshi, this
+        corresponds to buying a "Yes" contract at that level.
+      </p>
+    </div>
+    <h3>Horizons</h3>
+    <ul>
+      <li><strong>1d (Tomorrow)</strong> — next trading day settlement</li>
+      <li><strong>5d (1 Week)</strong> — 5 trading days out</li>
+      <li><strong>10d (2 Weeks)</strong> — 10 trading days out</li>
+      <li><strong>20d (1 Month)</strong> — 20 trading days (~1 calendar month)</li>
+    </ul>
+    <h3>Confidence levels</h3>
+    <ul>
+      <li><strong>HIGH</strong> — narrow confidence band, model is relatively certain</li>
+      <li><strong>MEDIUM</strong> — moderate uncertainty</li>
+      <li><strong>LOW</strong> — wide confidence band, treat probabilities with extra caution</li>
+    </ul>
+  </div>
+
+  <!-- What is a Brier Score -->
+  <div class="card">
+    <h2>What is a Brier score?</h2>
+    <p>
+      The Brier score measures how accurate probability predictions are.
+      It's the mean squared error between predicted probabilities and actual outcomes.
+    </p>
+    <ul>
+      <li><strong>0.000</strong> — perfect predictions</li>
+      <li><strong>0.250</strong> — equivalent to always predicting 50% (coin flip)</li>
+      <li><strong>1.000</strong> — worst possible (always 100% wrong)</li>
+    </ul>
+    <p>
+      A Brier score below 0.25 means the model is better than random.
+      The lower, the better.
+    </p>
+    <p class="text-secondary">
+      Formula: Brier = (predicted_probability - actual_outcome)&sup2;
+      where actual_outcome is 1 if the event happened, 0 otherwise.
+    </p>
+  </div>
+
+  <!-- How the Model Works -->
+  <div class="card">
+    <h2>How does the model work?</h2>
+    <p>
+      SignalFM uses <strong>TimesFM 2.5</strong>, a 200-million parameter
+      time-series foundation model developed by Google Research.
+    </p>
+    <h3>In plain English:</h3>
+    <ol>
+      <li>
+        We feed the model 2 years of daily price history for each asset,
+        plus 6-10 related market indicators (covariates).
+      </li>
+      <li>
+        The model produces a probability distribution over future prices
+        at 9 confidence levels (10th through 90th percentile).
+      </li>
+      <li>
+        We convert these quantiles into "probability above level X" for
+        each Kalshi/Polymarket strike price.
+      </li>
+    </ol>
+    <h3>Key covariates</h3>
+    <ul>
+      <li><strong>VIX</strong> — market fear/volatility index</li>
+      <li><strong>DXY</strong> — US Dollar strength index</li>
+      <li><strong>S&P 500</strong> — broad market health</li>
+      <li><strong>10Y Treasury</strong> — interest rate expectations</li>
+      <li><strong>Gold</strong> — safe haven demand</li>
+      <li><strong>Natural Gas / Oil</strong> — energy sector correlation</li>
+    </ul>
+    <p class="text-secondary">
+      Technical details: XReg mode with ridge regression (ridge=1.0),
+      normalize_xreg_target_per_input=True, fix_quantile_crossing=True.
+      See <a href="https://github.com/google-research/timesfm">TimesFM on GitHub</a>.
+    </p>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <h2>FAQ</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <h4>When are signals updated?</h4>
+        <p class="text-secondary">
+          Daily at approximately 5:30 PM Eastern Time, after US market close.
+          Signals are not generated on weekends or market holidays.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h4>Where does the data come from?</h4>
+        <p class="text-secondary">
+          Market data is sourced from Yahoo Finance (yfinance).
+          Prices reflect end-of-day closing values.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h4>How accurate are the predictions?</h4>
+        <p class="text-secondary">
+          Check our <a href="/accuracy">public accuracy tracker</a> for real-time stats.
+          No model is perfect — we show our failures alongside our successes.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h4>Is this financial advice?</h4>
+        <p class="text-secondary">
+          No. These are probability estimates from a machine learning model.
+          They may be inaccurate. Do not make trading decisions based solely
+          on these signals. See our full disclaimer below.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h4>Can I use the API for automated trading?</h4>
+        <p class="text-secondary">
+          The API provides data. How you use it is your responsibility.
+          We make no guarantees about accuracy or uptime.
+          Automated trading carries significant risk.
+        </p>
+      </div>
+      <div class="faq-item">
+        <h4>What happens if the pipeline fails?</h4>
+        <p class="text-secondary">
+          If fresh data is unavailable, we serve yesterday's signals with
+          a "STALE" warning. If the model fails entirely, we show
+          "Service temporarily unavailable" rather than bad data.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {% include "partials/disclaimer.html" %}
+</div>
+{% endblock %}

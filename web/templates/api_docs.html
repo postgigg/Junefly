@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}API Documentation — SignalFM{% endblock %}
+
+{% block content %}
+<div class="container page-api-docs">
+  <h1>API Documentation</h1>
+  <p class="text-secondary page-subtitle">
+    Programmatic access to SignalFM signals. Available on the Premium plan.
+  </p>
+
+  <!-- Authentication -->
+  <div class="card">
+    <h2>Authentication</h2>
+    <p>Include your API key in the <code>Authorization</code> header:</p>
+    <pre class="code-block"><code>Authorization: Bearer sfm_your_api_key_here</code></pre>
+    <p class="text-secondary">Generate your API key in <a href="/account">Account Settings</a>.</p>
+  </div>
+
+  <!-- Rate Limits -->
+  <div class="card">
+    <h2>Rate Limits</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th class="text-right">Requests / minute</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Free</td><td class="text-right mono">60</td></tr>
+        <tr><td>Pro</td><td class="text-right mono">300</td></tr>
+        <tr><td>Premium</td><td class="text-right mono">600</td></tr>
+      </tbody>
+    </table>
+    <p class="text-secondary">Exceeding limits returns <code>429 Too Many Requests</code> with a <code>Retry-After</code> header.</p>
+  </div>
+
+  <!-- Endpoints -->
+  <div class="card">
+    <h2>Endpoints</h2>
+
+    <!-- GET /api/v1/signals -->
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="badge badge-positive">GET</span>
+        <code>/api/v1/signals</code>
+      </div>
+      <p class="text-secondary">Get latest signals for all contracts.</p>
+
+      <h4>Parameters</h4>
+      <table class="data-table">
+        <thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>contract</code></td><td>string</td><td>Filter by contract ID (e.g., WTIOIL, SPX)</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Example Request</h4>
+      <pre class="code-block"><code>curl -H "Authorization: Bearer sfm_your_key" \
+  {{ base_url }}/api/v1/signals</code></pre>
+
+      <h4>Example Response</h4>
+      <pre class="code-block"><code>{
+  "signals": [
+    {
+      "contract": "WTIOIL",
+      "generated_at": "2026-04-06T17:30:00",
+      "data_as_of": "2026-04-06",
+      "is_stale": false,
+      "current_price": 67.42,
+      "point_forecasts": {"1": 67.85, "5": 68.20, "10": 69.10, "20": 70.50},
+      "confidence": {"1": "HIGH", "5": "MEDIUM", "10": "MEDIUM", "20": "LOW"},
+      "probabilities": {
+        "1": {"61.0": 0.95, "62.0": 0.92, "...": "..."},
+        "5": {"...": "..."}
+      },
+      "quantile_forecasts": {"1": [67.85, 66.20, 66.80, "..."]},
+      "covariates_snapshot": {"vix": 23.4, "dxy": 100.1, "sp500": 5234.5}
+    }
+  ]
+}</code></pre>
+    </div>
+
+    <!-- GET /api/v1/signals/{contract} -->
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="badge badge-positive">GET</span>
+        <code>/api/v1/signals/{contract}</code>
+      </div>
+      <p class="text-secondary">Get signals for a specific contract.</p>
+
+      <h4>Example</h4>
+      <pre class="code-block"><code>curl -H "Authorization: Bearer sfm_your_key" \
+  {{ base_url }}/api/v1/signals/WTIOIL</code></pre>
+    </div>
+
+    <!-- GET /api/v1/accuracy -->
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="badge badge-positive">GET</span>
+        <code>/api/v1/accuracy</code>
+      </div>
+      <p class="text-secondary">Get public accuracy statistics. No authentication required.</p>
+
+      <h4>Example Response</h4>
+      <pre class="code-block"><code>{
+  "total_predictions": 1250,
+  "settled": 980,
+  "pending": 270,
+  "brier_score": 0.1823,
+  "calibration": {
+    "0-10%": {"count": 45, "actual_rate": 0.067},
+    "10-20%": {"count": 82, "actual_rate": 0.159},
+    "...": "..."
+  },
+  "by_contract": {
+    "WTIOIL": {"count": 320, "brier_score": 0.1756}
+  }
+}</code></pre>
+    </div>
+
+    <!-- GET /api/v1/health -->
+    <div class="endpoint">
+      <div class="endpoint-header">
+        <span class="badge badge-positive">GET</span>
+        <code>/api/v1/health</code>
+      </div>
+      <p class="text-secondary">Health check. No authentication required.</p>
+    </div>
+  </div>
+
+  <!-- Python Example -->
+  <div class="card">
+    <h2>Python Example</h2>
+    <pre class="code-block"><code>import requests
+
+API_KEY = "sfm_your_api_key"
+BASE = "{{ base_url }}"
+
+# Get all signals
+resp = requests.get(
+    f"{BASE}/api/v1/signals",
+    headers={"Authorization": f"Bearer {API_KEY}"}
+)
+signals = resp.json()["signals"]
+
+for s in signals:
+    contract = s["contract"]
+    price = s["current_price"]
+    prob = s["probabilities"]["1"]  # 1-day horizon
+    print(f"{contract}: ${price:.2f}")
+    for level, p in sorted(prob.items()):
+        print(f"  Above ${float(level):.0f}: {float(p)*100:.1f}%")</code></pre>
+  </div>
+
+  {% include "partials/disclaimer.html" %}
+</div>
+{% endblock %}

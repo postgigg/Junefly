@@ -1,0 +1,7 @@
+# SignalFM pipeline schedule
+# Run daily at 5:30 PM ET (22:30 UTC during EST, 21:30 UTC during EDT)
+# Using UTC to avoid DST issues; the pipeline itself checks the calendar
+30 21 * * 1-5 cd /app && python -m signals.daily_runner >> /var/log/signalfm-pipeline.log 2>&1
+
+# Health ping every hour
+0 * * * * curl -fsS --retry 3 ${HEALTHCHECK_PING_URL} > /dev/null 2>&1

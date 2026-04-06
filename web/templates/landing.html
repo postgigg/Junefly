@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}SignalFM — Quantitative Signals for Prediction Markets{% endblock %}
+
+{% block content %}
+<!-- Section 1: Hero -->
+<section class="hero">
+  <div class="container">
+    <p class="hero-label">QUANTITATIVE SIGNALS FOR PREDICTION MARKETS</p>
+    <h1 class="hero-title">The model sees what you don't.</h1>
+    <p class="hero-subtitle">
+      TimesFM analyzes 10+ market covariates to estimate probabilities
+      for Kalshi and Polymarket contracts.
+    </p>
+    <div class="hero-cta">
+      <a href="#live-signals" class="btn btn-primary">See today's free signals</a>
+      <a href="/accuracy" class="btn btn-outline">View our track record</a>
+    </div>
+
+    {% if top_signal %}
+    <div class="hero-signal-preview">
+      {% include "partials/signal_card.html" %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Section 2: The Problem -->
+<section class="section" id="problem">
+  <div class="container">
+    <h2 class="section-title">You're trading blind</h2>
+    <p class="section-subtitle">
+      85% of prediction market traders rely on gut feel and news headlines.
+      The market is $63B and growing 5x/year. The edge goes to those who quantify.
+    </p>
+    <div class="comparison-grid">
+      <div class="comparison-card comparison-before">
+        <h3 class="comparison-label">How most people trade</h3>
+        <ul class="comparison-list">
+          <li><span class="text-secondary">News headline</span></li>
+          <li><span class="text-secondary">Opinion tweet</span></li>
+          <li><span class="text-secondary">Gut feeling</span></li>
+        </ul>
+      </div>
+      <div class="comparison-card comparison-after">
+        <h3 class="comparison-label">How SignalFM works</h3>
+        <ul class="comparison-list">
+          <li><span class="text-positive">10+ market covariates</span></li>
+          <li><span class="text-positive">Probability distribution</span></li>
+          <li><span class="text-positive">Confidence bands</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 3: Live Signals Preview -->
+<section class="section" id="live-signals">
+  <div class="container">
+    <h2 class="section-title">Today's signals</h2>
+    <p class="section-subtitle">Real data, real probabilities. Updated daily after market close.</p>
+    <div class="signals-grid">
+      {% for signal in free_signals %}
+      {% set s = signal %}
+      <div class="signal-card">
+        <div class="signal-card-header">
+          <div>
+            <h3 class="signal-card-title">{{ signal.contract_name }}</h3>
+            <span class="text-secondary">{{ signal.platform | upper }}</span>
+          </div>
+          <span class="price mono">${{ "%.2f" | format(signal.current_price) }}</span>
+        </div>
+
+        {% if signal.horizons_formatted %}
+        {% set h = signal.horizons_formatted[0] %}
+        <div class="signal-card-body">
+          <div class="signal-meta">
+            <span class="mono">Forecast: ${{ "%.2f" | format(h.point_forecast) }}</span>
+            <span class="confidence-badge confidence-{{ h.confidence | lower }}">{{ h.confidence }}</span>
+          </div>
+          <div class="prob-bars">
+            {% for bar in h.bars %}
+            <div class="prob-bar-row">
+              <span class="prob-bar-label mono">${{ "%.0f" | format(bar.level) }}</span>
+              <div class="prob-bar-track">
+                <div class="prob-bar-fill {% if bar.prob > 0.6 %}prob-high{% elif bar.prob < 0.4 %}prob-low{% else %}prob-mid{% endif %}"
+                     style="width: {{ bar.bar_width }}%"></div>
+              </div>
+              <span class="prob-bar-value mono">{{ bar.prob_pct }}%</span>
+              {% if bar.is_current %}<span class="current-marker">&#9664;</span>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="signal-card-footer">
+          <span class="text-muted">Data as of {{ signal.data_as_of }}</span>
+          {% if signal.is_stale %}<span class="badge badge-warning">STALE</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if not free_signals %}
+      <div class="empty-state">
+        <p class="text-secondary">Signals are generated daily after market close (5:30 PM ET).</p>
+        <p class="text-secondary">Check back after today's close for fresh signals.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: How It Works -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <h2 class="section-title">How it works</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-number mono">01</span>
+        <h3>Data</h3>
+        <p class="text-secondary">
+          10+ market covariates: VIX, Treasury yields, S&P 500, DXY, Gold, Oil,
+          Options IV, Volume.
+        </p>
+      </div>
+      <div class="step-card">
+        <span class="step-number mono">02</span>
+        <h3>Model</h3>
+        <p class="text-secondary">
+          TimesFM 2.5 — a 200M parameter time-series foundation model
+          by Google Research.
+        </p>
+      </div>
+      <div class="step-card">
+        <span class="step-number mono">03</span>
+        <h3>Signal</h3>
+        <p class="text-secondary">
+          Probability estimates for every strike level with confidence bands
+          and accuracy tracking.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 5: Track Record -->
+<section class="section" id="track-record">
+  <div class="container">
+    <h2 class="section-title">Track record</h2>
+    {% if accuracy_stats and accuracy_stats.settled >= 100 %}
+    <div class="stats-row">
+      <div class="stat-card">
+        <span class="stat-value mono">{{ accuracy_stats.settled }}</span>
+        <span class="stat-label">Predictions scored</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value mono">{{ "%.3f" | format(accuracy_stats.brier_score) }}</span>
+        <span class="stat-label">Brier score <span class="text-muted">(lower is better)</span></span>
+      </div>
+    </div>
+    {% else %}
+    <div class="track-record-building">
+      <p class="text-secondary">
+        We're building our track record publicly. Every prediction and outcome
+        is tracked in real-time.
+      </p>
+      <a href="/accuracy" class="btn btn-outline">View all predictions</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Section 6: Pricing -->
+<section class="section" id="pricing">
+  <div class="container">
+    <h2 class="section-title">Pricing</h2>
+    {% include "pricing_cards.html" ignore missing %}
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3 class="pricing-tier">Free</h3>
+        <p class="pricing-price mono">$0<span class="text-secondary">/mo</span></p>
+        <ul class="pricing-features">
+          <li>Top 3 signals daily</li>
+          <li>Accuracy tracker</li>
+        </ul>
+        <a href="/signup" class="btn btn-outline btn-block">Get started</a>
+      </div>
+      <div class="pricing-card pricing-card-featured">
+        <h3 class="pricing-tier">Pro</h3>
+        <p class="pricing-price mono">$29<span class="text-secondary">/mo</span></p>
+        <ul class="pricing-features">
+          <li>All signals, all contracts</li>
+          <li>Discord alerts</li>
+          <li>All horizons (1d–20d)</li>
+        </ul>
+        <a href="/signup?plan=pro" class="btn btn-primary btn-block">Subscribe</a>
+      </div>
+      <div class="pricing-card">
+        <h3 class="pricing-tier">Premium</h3>
+        <p class="pricing-price mono">$79<span class="text-secondary">/mo</span></p>
+        <ul class="pricing-features">
+          <li>Everything in Pro</li>
+          <li>PDF reports</li>
+          <li>API access</li>
+          <li>Priority support</li>
+        </ul>
+        <a href="/signup?plan=premium" class="btn btn-primary btn-block">Subscribe</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 7: Footer disclaimer -->
+<section class="section section-muted">
+  <div class="container">
+    {% include "partials/disclaimer.html" %}
+  </div>
+</section>
+{% endblock %}

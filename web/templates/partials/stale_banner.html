@@ -1,0 +1,24 @@
+{# ── Stale-data warning banner ──
+   Expects `signal` to be in scope with `signal.data_as_of`.
+#}
+<div class="stale-banner" role="alert" aria-live="polite">
+  <div class="stale-banner__inner">
+    <svg class="stale-banner__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 1L1 14h14L8 1z" stroke="#FFB300" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M8 6v3" stroke="#FFB300" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="8" cy="11.5" r="0.75" fill="#FFB300"/>
+    </svg>
+    <span class="stale-banner__text">
+      WARNING: Signals generated from data as of {{ signal.data_as_of }}. Live data unavailable.
+    </span>
+    <button
+      class="stale-banner__dismiss"
+      type="button"
+      aria-label="Dismiss stale-data warning"
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+</div>

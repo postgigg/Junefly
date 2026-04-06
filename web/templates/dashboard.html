@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — SignalFM{% endblock %}
+
+{% block content %}
+<div class="dashboard-layout">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="container status-bar-inner">
+      <div class="status-left">
+        <span class="status-item">
+          {% if data_fresh %}
+          <span class="status-dot status-dot-live"></span>
+          <span class="text-positive">Updated {{ updated_ago }}</span>
+          {% else %}
+          <span class="status-dot status-dot-stale"></span>
+          <span class="text-warning">Last updated {{ updated_ago }}</span>
+          {% endif %}
+        </span>
+        <span class="status-item text-secondary">
+          Next update: <span id="countdown" class="mono" data-target="{{ next_update_iso }}">--:--:--</span>
+        </span>
+      </div>
+      <div class="status-right">
+        <span class="status-item text-secondary">
+          {% if market_open %}
+          <span class="status-dot status-dot-live"></span> Markets Open
+          {% else %}
+          <span class="status-dot status-dot-closed"></span> Markets Closed
+          {% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {% if stale_warning %}
+  {% include "partials/stale_banner.html" %}
+  {% endif %}
+
+  <!-- Main Content -->
+  <div class="container dashboard-content">
+    <div class="dashboard-header">
+      <h1>Today's Signals</h1>
+      <div class="dashboard-filters">
+        <select id="contract-filter" class="form-select">
+          <option value="all">All Contracts</option>
+          {% for cid in contract_ids %}
+          <option value="{{ cid }}">{{ cid }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Signal Cards Grid -->
+    <div class="signals-grid" id="signals-grid">
+      {% for signal in signals %}
+      <div class="signal-card" data-contract="{{ signal.contract }}">
+        <div class="signal-card-header">
+          <div>
+            <h3 class="signal-card-title">{{ signal.contract_name }}</h3>
+            <span class="text-secondary text-sm">{{ signal.contract_description }}</span>
+          </div>
+          <div class="signal-card-price">
+            <span class="price mono">${{ "%.2f" | format(signal.current_price) }}</span>
+            {% if signal.is_stale %}<span class="badge badge-warning">STALE</span>{% endif %}
+          </div>
+        </div>
+
+        <!-- Horizon Tabs -->
+        <div class="horizon-tabs">
+          {% for h in signal.horizons_formatted %}
+          <button class="horizon-tab {% if loop.first %}active{% endif %}"
+                  data-horizon="{{ h.days }}"
+                  onclick="switchHorizon(this, '{{ signal.contract }}', {{ h.days }})">
+            {{ h.label }}
+          </button>
+          {% endfor %}
+        </div>
+
+        <!-- Horizon Content -->
+        {% for h in signal.horizons_formatted %}
+        <div class="horizon-content {% if loop.first %}active{% endif %}"
+             id="horizon-{{ signal.contract }}-{{ h.days }}">
+          <div class="signal-meta">
+            <div>
+              <span class="text-secondary">Point forecast:</span>
+              <span class="mono">${{ "%.2f" | format(h.point_forecast) }}</span>
+            </div>
+            <span class="confidence-badge confidence-{{ h.confidence | lower }}">
+              {{ h.confidence }}
+            </span>
+          </div>
+
+          <!-- Probability Bars -->
+          <div class="prob-bars">
+            {% for bar in h.bars %}
+            <div class="prob-bar-row {% if bar.is_current %}prob-bar-current{% endif %}">
+              <span class="prob-bar-label mono">${{ "%.0f" | format(bar.level) }}</span>
+              <div class="prob-bar-track">
+                <div class="prob-bar-fill {% if bar.prob > 0.6 %}prob-high{% elif bar.prob < 0.4 %}prob-low{% else %}prob-mid{% endif %}"
+                     style="width: {{ bar.bar_width }}%"></div>
+              </div>
+              <span class="prob-bar-value mono">{{ bar.prob_pct }}%</span>
+              {% if bar.is_current %}<span class="current-marker">&#9664; current</span>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Covariates -->
+        {% if signal.covariates_list %}
+        <div class="signal-covariates">
+          {% for cov in signal.covariates_list %}
+          <span class="cov-pill">
+            <span class="cov-name">{{ cov.name }}</span>
+            <span class="cov-value mono">{{ cov.value }}</span>
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="signal-card-footer">
+          <span class="text-muted text-sm">Data as of {{ signal.data_as_of }}</span>
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if not signals %}
+      <div class="empty-state">
+        <h3>No signals yet</h3>
+        <p class="text-secondary">
+          Signals are generated daily after market close (5:30 PM ET).
+          {% if not market_open %}Markets resume on the next trading day.{% endif %}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Accuracy Sidebar -->
+    {% if accuracy_stats and accuracy_stats.settled > 0 %}
+    <aside class="accuracy-sidebar">
+      <h3>Track Record</h3>
+      <div class="accuracy-stat">
+        <span class="text-secondary">Last 7 days</span>
+        <span class="mono">{{ accuracy_stats.settled }} scored</span>
+      </div>
+      {% if accuracy_stats.brier_score is not none %}
+      <div class="accuracy-stat">
+        <span class="text-secondary">Brier score</span>
+        <span class="mono">{{ "%.3f" | format(accuracy_stats.brier_score) }}</span>
+      </div>
+      {% endif %}
+      <a href="/accuracy" class="btn btn-outline btn-sm">Full track record</a>
+    </aside>
+    {% endif %}
+  </div>
+</div>
+
+{% include "partials/disclaimer.html" %}
+
+<script src="/static/js/countdown.js"></script>
+{% endblock %}

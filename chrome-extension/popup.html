@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SignalFM</title>
+  <style>
+    :root {
+      --bg:         #131722;
+      --bg-surface: #1E222D;
+      --bg-hover:   #2A3042;
+      --text:       #D1D5DB;
+      --text-muted: #6B7280;
+      --accent:     #2962FF;
+      --positive:   #26A69A;
+      --negative:   #EF5350;
+      --border:     #2A2E39;
+      --radius:     6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 260px;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .brand span { color: var(--accent); }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot--ok  { background: var(--positive); box-shadow: 0 0 6px var(--positive); }
+    .dot--err { background: var(--negative); box-shadow: 0 0 6px var(--negative); }
+    .dot--na  { background: var(--text-muted); }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+    }
+    .stat__val {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .stat__label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .btn:hover { background: #1E50D8; }
+
+    .btn--outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn--outline:hover {
+      background: var(--bg-hover);
+      border-color: var(--text-muted);
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="brand">Signal<span>FM</span></div>
+
+  <div class="status-row">
+    <span class="dot dot--na" id="popup-dot"></span>
+    <span id="popup-status">Checking...</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat__val" id="popup-count">--</span>
+      <span class="stat__label">Signals</span>
+    </div>
+    <div class="stat">
+      <span class="stat__val" id="popup-refresh">--</span>
+      <span class="stat__label">Last Refresh</span>
+    </div>
+  </div>
+
+  <button class="btn" id="btn-open-panel">Open Side Panel</button>
+  <button class="btn btn--outline" id="btn-open-dashboard">Open Dashboard</button>
+
+  <div class="footer">Auto-refreshes every 5 minutes</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

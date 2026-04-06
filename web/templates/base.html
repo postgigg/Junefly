@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quantitative signals for prediction markets">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+
+  <meta property="og:title" content="{% block og_title %}SignalFM{% endblock %}">
+  <meta property="og:description" content="Quantitative signals for prediction markets">
+  <meta property="og:image" content="/static/img/og-image.png">
+  <meta property="og:type" content="website">
+
+  <title>{% block title %}SignalFM{% endblock %}</title>
+
+  {# Fonts: Google Fonts CDN #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+
+  {# Stylesheets #}
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/charts.css">
+  <link rel="stylesheet" href="/static/css/pages.css">
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {# ── Navigation ── #}
+  {% include "partials/nav.html" %}
+
+  {# ── Main content ── #}
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {# ── Footer ── #}
+  {% include "partials/footer.html" %}
+
+  {# ── Scripts ── #}
+  <script src="/static/js/app.js"></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

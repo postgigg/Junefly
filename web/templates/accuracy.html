@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Accuracy — SignalFM{% endblock %}
+
+{% block content %}
+<div class="container page-accuracy">
+  <h1>Accuracy Tracker</h1>
+  <p class="text-secondary page-subtitle">
+    Every prediction we make is tracked and scored publicly.
+    Radical transparency — including our failures.
+  </p>
+
+  {% if stats.settled < 100 %}
+  <div class="alert alert-info">
+    <strong>Building our track record.</strong>
+    We have {{ stats.settled }} scored predictions so far.
+    We'll display full statistics after 100 settled predictions.
+    Below is everything we have so far.
+  </div>
+  {% endif %}
+
+  <!-- Overview Stats -->
+  {% if stats.settled > 0 %}
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-value mono">{{ stats.total_predictions }}</span>
+      <span class="stat-label">Total predictions</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value mono">{{ stats.settled }}</span>
+      <span class="stat-label">Settled</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value mono">{{ stats.pending }}</span>
+      <span class="stat-label">Pending</span>
+    </div>
+    {% if stats.brier_score is not none %}
+    <div class="stat-card">
+      <span class="stat-value mono {% if stats.brier_score < 0.2 %}text-positive{% elif stats.brier_score > 0.3 %}text-negative{% endif %}">
+        {{ "%.4f" | format(stats.brier_score) }}
+      </span>
+      <span class="stat-label">
+        Brier score
+        <span class="tooltip-trigger" data-tooltip="Brier score measures prediction accuracy. 0 = perfect, 0.25 = coin flip. Lower is better.">(?)</span>
+      </span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Calibration Chart -->
+  <div class="card">
+    <h2>Calibration Curve</h2>
+    <p class="text-secondary">
+      When we say 70%, does it actually happen ~70% of the time?
+      Perfect calibration follows the diagonal.
+    </p>
+    <div class="chart-container" id="calibration-chart" style="cursor: crosshair;">
+      <canvas id="calibrationCanvas" width="600" height="400"></canvas>
+    </div>
+  </div>
+
+  <!-- By Contract -->
+  {% if stats.by_contract %}
+  <div class="card">
+    <h2>Accuracy by Contract</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Contract</th>
+          <th class="text-right">Predictions</th>
+          <th class="text-right">Brier Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for contract, data in stats.by_contract.items() %}
+        <tr>
+          <td>{{ contract }}</td>
+          <td class="text-right mono">{{ data.count }}</td>
+          <td class="text-right mono">{{ "%.4f" | format(data.brier_score) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- By Horizon -->
+  {% if stats.by_horizon %}
+  <div class="card">
+    <h2>Accuracy by Horizon</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Horizon</th>
+          <th class="text-right">Predictions</th>
+          <th class="text-right">Brier Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for horizon, data in stats.by_horizon.items() %}
+        <tr>
+          <td>{{ horizon }} day{{ "s" if horizon != "1" }}</td>
+          <td class="text-right mono">{{ data.count }}</td>
+          <td class="text-right mono">{{ "%.4f" | format(data.brier_score) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- Recent Predictions -->
+  <div class="card">
+    <h2>Recent Predictions</h2>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Contract</th>
+            <th class="text-right">Level</th>
+            <th class="text-right">Predicted</th>
+            <th class="text-right">Actual Price</th>
+            <th>Outcome</th>
+            <th class="text-right">Brier</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pred in stats.recent %}
+          <tr>
+            <td class="mono">{{ pred.target_trading_date }}</td>
+            <td>{{ pred.contract }}</td>
+            <td class="text-right mono">${{ "%.0f" | format(pred.level) }}</td>
+            <td class="text-right mono">{{ "%.1f" | format(pred.predicted_prob_above * 100) }}%</td>
+            <td class="text-right mono">
+              {% if pred.actual_price is not none %}
+              ${{ "%.2f" | format(pred.actual_price) }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if pred.actual_outcome == "ABOVE" %}
+              <span class="badge badge-positive">ABOVE</span>
+              {% elif pred.actual_outcome == "BELOW" %}
+              <span class="badge badge-negative">BELOW</span>
+              {% else %}
+              <span class="badge">PENDING</span>
+              {% endif %}
+            </td>
+            <td class="text-right mono">
+              {% if pred.brier_score is not none %}
+              {{ "%.3f" | format(pred.brier_score) }}
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No predictions yet</h3>
+    <p class="text-secondary">Predictions will appear here once the pipeline has run.</p>
+  </div>
+  {% endif %}
+
+  {% include "partials/disclaimer.html" %}
+</div>
+
+<script src="/static/js/charts.js"></script>
+<script>
+  {% if stats.calibration %}
+  renderCalibrationChart('calibrationCanvas', {{ stats.calibration | tojson }});
+  {% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{# ── Signal card component ──
+   Receives: signal  (dict / object with contract data)
+#}
+<article class="signal-card {% if signal.is_stale %}signal-card--stale{% endif %}">
+
+  {# Stale data warning #}
+  {% if signal.is_stale %}
+    {% include "partials/stale_banner.html" %}
+  {% endif %}
+
+  {# ── Header: contract name + current price ── #}
+  <header class="signal-card__header">
+    <div class="signal-card__title-row">
+      <h3 class="signal-card__name">{{ signal.contract_name }}</h3>
+      <span class="signal-card__price mono">
+        {{ "%.1f" | format(signal.current_price) }}&cent;
+      </span>
+    </div>
+
+    {# Data freshness indicator #}
+    <div class="signal-card__freshness">
+      <span
+        class="signal-card__freshness-dot
+          {% if signal.is_stale %}signal-card__freshness-dot--stale
+          {% else %}signal-card__freshness-dot--live{% endif %}"
+        aria-hidden="true"
+      ></span>
+      <span class="signal-card__freshness-label">
+        {% if signal.is_stale %}
+          Stale &mdash; {{ signal.data_as_of }}
+        {% else %}
+          Live &mdash; {{ signal.data_as_of }}
+        {% endif %}
+      </span>
+    </div>
+  </header>
+
+  {# ── Horizon tabs (1d / 5d / 10d / 20d) ── #}
+  <div class="signal-card__horizons" role="tablist" aria-label="Forecast horizon">
+    {% for h in signal.horizons %}
+      <button
+        class="signal-card__horizon-tab {% if loop.first %}signal-card__horizon-tab--active{% endif %}"
+        role="tab"
+        aria-selected="{{ 'true' if loop.first else 'false' }}"
+        aria-controls="panel-{{ signal.id }}-{{ h.label }}"
+        data-horizon="{{ h.label }}"
+      >{{ h.label }}</button>
+    {% endfor %}
+  </div>
+
+  {# ── Horizon panels ── #}
+  {% for h in signal.horizons %}
+    <div
+      class="signal-card__panel {% if loop.first %}signal-card__panel--active{% endif %}"
+      id="panel-{{ signal.id }}-{{ h.label }}"
+      role="tabpanel"
+      {% if not loop.first %}hidden{% endif %}
+    >
+
+      {# Probability bars for each level #}
+      <div class="signal-card__prob-bars">
+        {% for level in h.levels %}
+          {% with prob=level.probability, level_label=level.label, current_price=signal.current_price, level_value=level.value %}
+            {% include "partials/prob_bar.html" %}
+          {% endwith %}
+        {% endfor %}
+      </div>
+
+      {# Point forecast + confidence band #}
+      <div class="signal-card__forecast">
+        <div class="signal-card__forecast-point">
+          <span class="signal-card__forecast-label">Point forecast</span>
+          <span class="signal-card__forecast-value mono">
+            {{ "%.1f" | format(h.point_forecast) }}&cent;
+          </span>
+        </div>
+        <div class="signal-card__forecast-band">
+          <span class="signal-card__forecast-label">90% band</span>
+          <span class="signal-card__forecast-value mono">
+            {{ "%.1f" | format(h.ci_low) }}&cent; &ndash; {{ "%.1f" | format(h.ci_high) }}&cent;
+          </span>
+        </div>
+      </div>
+
+      {# Confidence badge #}
+      <div class="signal-card__confidence">
+        {% set conf = h.confidence | upper %}
+        <span
+          class="signal-card__badge
+            {% if conf == 'HIGH' %}signal-card__badge--high
+            {% elif conf == 'MEDIUM' %}signal-card__badge--medium
+            {% else %}signal-card__badge--low{% endif %}"
+        >
+          {{ conf }} CONFIDENCE
+        </span>
+      </div>
+
+    </div>
+  {% endfor %}
+
+  {# ── Covariate pills ── #}
+  {% if signal.covariates %}
+    <div class="signal-card__covariates">
+      {% for cov in signal.covariates %}
+        <span class="signal-card__pill">
+          <span class="signal-card__pill-key">{{ cov.name }}</span>
+          <span class="signal-card__pill-val mono">{{ cov.value }}</span>
+        </span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</article>

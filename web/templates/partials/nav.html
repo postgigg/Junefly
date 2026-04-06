@@ -1,0 +1,44 @@
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner container">
+
+    <a href="/" class="nav__logo" aria-label="SignalFM home">
+      <span class="nav__logo-signal">SIGNAL</span><span class="nav__logo-fm">FM</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="nav-menu" id="nav-menu">
+      <ul class="nav__links">
+        <li><a href="/dashboard" class="nav__link {% if active_page == 'signals' %}nav__link--active{% endif %}">Signals</a></li>
+        <li><a href="/accuracy" class="nav__link {% if active_page == 'accuracy' %}nav__link--active{% endif %}">Accuracy</a></li>
+        <li><a href="/pricing" class="nav__link {% if active_page == 'pricing' %}nav__link--active{% endif %}">Pricing</a></li>
+        <li><a href="/api-docs" class="nav__link {% if active_page == 'api_docs' %}nav__link--active{% endif %}">API Docs</a></li>
+        <li><a href="/help" class="nav__link {% if active_page == 'help' %}nav__link--active{% endif %}">Help</a></li>
+      </ul>
+
+      <div class="nav__auth">
+        {% if user %}
+          <div class="nav__dropdown">
+            <button class="nav__dropdown-toggle" type="button" aria-haspopup="true" aria-expanded="false">
+              <span class="nav__avatar">{{ user.email[0] | upper }}</span>
+            </button>
+            <ul class="nav__dropdown-menu">
+              <li><a href="/account" class="nav__dropdown-item">Account</a></li>
+              <li>
+                <form method="POST" action="/logout">
+                  <button type="submit" class="nav__dropdown-item nav__dropdown-item--danger">Log Out</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="/login" class="btn btn-outline btn-sm">Log In</a>
+          <a href="/signup" class="btn btn-primary btn-sm">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</nav>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <rect width="48" height="48" rx="8" fill="#131722"/>
+  <rect x="2" y="2" width="44" height="44" rx="6" fill="none" stroke="#2962FF" stroke-width="1.5"/>
+  <text x="24" y="32" text-anchor="middle" font-family="monospace" font-weight="700" font-size="24" fill="#2962FF">SF</text>
+</svg>
