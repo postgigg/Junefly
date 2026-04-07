@@ -164,6 +164,20 @@ def get_accuracy_stats() -> dict:
         "recent": [],
     }
 
+    # Recent predictions (last 50, including PENDING)
+    rows = conn.execute(
+        """SELECT contract, level, horizon_days, predicted_prob_above,
+                  actual_outcome, actual_price, brier_score, target_trading_date,
+                  settlement_status
+           FROM predictions
+           ORDER BY
+             CASE WHEN settlement_status = 'PENDING' THEN 0 ELSE 1 END,
+             target_trading_date DESC,
+             settled_at DESC
+           LIMIT 50"""
+    ).fetchall()
+    stats["recent"] = [dict(r) for r in rows]
+
     if settled == 0:
         conn.close()
         return stats
@@ -213,15 +227,6 @@ def get_accuracy_stats() -> dict:
             "count": row["n"],
             "brier_score": round(row["avg_brier"], 4),
         }
-
-    # Recent predictions (last 50)
-    rows = conn.execute(
-        """SELECT contract, level, horizon_days, predicted_prob_above,
-                  actual_outcome, actual_price, brier_score, target_trading_date
-           FROM predictions WHERE settlement_status = 'SETTLED'
-           ORDER BY settled_at DESC LIMIT 50"""
-    ).fetchall()
-    stats["recent"] = [dict(r) for r in rows]
 
     conn.close()
     return stats

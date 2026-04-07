@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard — SignalFM{% endblock %}
+{% block title %}Dashboard — Junefly{% endblock %}
 
 {% block content %}
 <div class="dashboard-layout">
@@ -41,7 +41,11 @@
   <div class="container dashboard-content">
     <div class="dashboard-header">
       <h1>Today's Signals</h1>
-      <div class="dashboard-filters">
+      <div class="dashboard-actions">
+        <button id="btn-run-pipeline" class="btn btn-primary btn-sm">
+          <span id="run-label">Run Signals Now</span>
+          <span id="run-spinner" class="mono" style="display:none">Running...</span>
+        </button>
         <select id="contract-filter" class="form-select">
           <option value="all">All Contracts</option>
           {% for cid in contract_ids %}
@@ -130,8 +134,7 @@
       <div class="empty-state">
         <h3>No signals yet</h3>
         <p class="text-secondary">
-          Signals are generated daily after market close (5:30 PM ET).
-          {% if not market_open %}Markets resume on the next trading day.{% endif %}
+          Click <strong>Run Signals Now</strong> to generate fresh signals, or wait for the daily run at 5:30 PM ET.
         </p>
       </div>
       {% endif %}
@@ -159,5 +162,21 @@
 
 {% include "partials/disclaimer.html" %}
 
+<!-- Pipeline Loading Overlay -->
+<div class="pipeline-overlay" id="pipeline-overlay">
+  <div class="pipeline-spinner"></div>
+  <div class="pipeline-status">
+    <strong id="pipeline-title">Generating Signals</strong>
+    <span id="pipeline-msg">Initializing pipeline...</span>
+    <div class="pipeline-steps" id="pipeline-steps">
+      <div class="pipeline-step active" id="step-data"><span class="step-dot"></span>Downloading market data</div>
+      <div class="pipeline-step" id="step-model"><span class="step-dot"></span>Loading TimesFM model</div>
+      <div class="pipeline-step" id="step-forecast"><span class="step-dot"></span>Running forecasts</div>
+      <div class="pipeline-step" id="step-store"><span class="step-dot"></span>Storing signals</div>
+    </div>
+  </div>
+</div>
+
 <script src="/static/js/countdown.js"></script>
+<script src="/static/js/pipeline.js"></script>
 {% endblock %}

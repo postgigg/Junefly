@@ -3,7 +3,6 @@ Format signals for display on web, Discord, and API.
 """
 
 from config.contracts import CONTRACTS
-from config.constants import TIERS
 
 
 def format_signal_for_web(signal: dict) -> dict:
@@ -54,10 +53,9 @@ def format_signal_for_web(signal: dict) -> dict:
     }
 
 
-def format_signal_for_api(signal: dict, tier: str = "free") -> dict:
-    """Format signal for API response, respecting tier limits."""
-    tier_config = TIERS.get(tier, TIERS["free"])
-    result = {
+def format_signal_for_api(signal: dict) -> dict:
+    """Format signal for API response. Full data, no restrictions."""
+    return {
         "contract": signal["contract"],
         "generated_at": signal["generated_at"],
         "data_as_of": signal["data_as_of"],
@@ -66,13 +64,9 @@ def format_signal_for_api(signal: dict, tier: str = "free") -> dict:
         "point_forecasts": signal["point_forecasts"],
         "confidence": signal["confidence"],
         "probabilities": signal["probabilities"],
+        "quantile_forecasts": signal["quantile_forecasts"],
+        "covariates_snapshot": signal["covariates_snapshot"],
     }
-
-    if tier in ("pro", "premium"):
-        result["quantile_forecasts"] = signal["quantile_forecasts"]
-        result["covariates_snapshot"] = signal["covariates_snapshot"]
-
-    return result
 
 
 def format_signal_for_discord(signal: dict) -> dict:

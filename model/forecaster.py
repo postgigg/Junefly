@@ -8,8 +8,8 @@ import os
 
 import numpy as np
 
-# Add parent timesfm repo to path so we can import the model
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+# Add parent timesfm repo src/ to path so we can import the model
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
 import timesfm
 from config.settings import MODEL_ID, MODEL_MAX_CONTEXT, MODEL_MAX_HORIZON, MODEL_DEVICE

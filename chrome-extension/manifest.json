@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "SignalFM Signals",
+  "name": "Junefly Signals",
   "version": "1.0.0",
   "description": "Prediction market signals in your browser sidebar",
   "permissions": [
@@ -9,7 +9,7 @@
     "alarms"
   ],
   "host_permissions": [
-    "http://localhost:8000/*"
+    "http://localhost:8080/*"
   ],
   "side_panel": {
     "default_path": "sidepanel.html"

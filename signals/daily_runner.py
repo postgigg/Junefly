@@ -62,8 +62,8 @@ def release_lock():
         pass
 
 
-def run():
-    """Main daily pipeline run."""
+def run(force: bool = False):
+    """Main daily pipeline run. Set force=True to skip trading-day check."""
     run_id = str(uuid.uuid4())
     start_time = time.time()
     logger.info(f"=== Pipeline run {run_id} started ===")
@@ -73,8 +73,8 @@ def run():
     # Initialize DB
     init_db()
 
-    # Check trading day
-    if not is_trading_day(today):
+    # Check trading day (skip if forced)
+    if not force and not is_trading_day(today):
         logger.info(f"{today} is not a trading day, skipping")
         return
 

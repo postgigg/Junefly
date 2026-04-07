@@ -9,6 +9,7 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -55,7 +56,15 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # Security middleware (rate limiting, headers, CSRF, body limit)
+    # CORS -- allow Chrome extension and local dashboard origins
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
+
+    # Security middleware (rate limiting, headers, body limit)
     app.add_middleware(SecurityMiddleware)
 
     # Mount static files

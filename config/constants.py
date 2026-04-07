@@ -35,45 +35,5 @@ MIN_PREDICTIONS_FOR_DISPLAY = 100   # Min settled predictions before showing sta
 RECONCILIATION_RETRY_DAYS = 3      # Retry fetching actual prices for N days
 BRIER_SCORE_NAIVE_BASELINE = 0.25  # Brier score of always predicting 50%
 
-# ── Subscription tiers ──────────────────────────────────────────────────
-TIERS = {
-    "free": {
-        "name": "Free",
-        "signal_limit": 3,
-        "api_access": False,
-        "pdf_reports": False,
-        "discord_alerts": False,
-        "all_horizons": False,
-        "price_monthly": 0,
-    },
-    "pro": {
-        "name": "Pro",
-        "signal_limit": None,  # unlimited
-        "api_access": False,
-        "pdf_reports": False,
-        "discord_alerts": True,
-        "all_horizons": True,
-        "price_monthly": 29,
-    },
-    "premium": {
-        "name": "Premium",
-        "signal_limit": None,
-        "api_access": True,
-        "pdf_reports": True,
-        "discord_alerts": True,
-        "all_horizons": True,
-        "price_monthly": 79,
-    },
-}
-
-# ── Rate limiting windows ───────────────────────────────────────────────
-RATE_LIMIT_WINDOW_SECONDS = 60
-LOGIN_RATE_LIMIT_WINDOW_SECONDS = 900  # 15 minutes
-
-# ── Session/auth ─────────────────────────────────────────────────────────
-SESSION_COOKIE_NAME = "signalfm_session"
-CSRF_COOKIE_NAME = "signalfm_csrf"
-API_KEY_PREFIX = "sfm_"
-
-# ── Payment grace period ─────────────────────────────────────────────────
-PAYMENT_GRACE_PERIOD_DAYS = 7
+# ── Rate limiting ────────────────────────────────────────────────────────
+RATE_LIMIT_PER_MINUTE = 120

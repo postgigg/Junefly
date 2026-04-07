@@ -1,128 +1,99 @@
 """
-API v1 endpoints: signals, accuracy, health.
-All return JSON. Tier-based access limits are enforced.
+API v1 endpoints: signals, accuracy, health, pipeline trigger.
+All return JSON. No authentication required.
 """
 
 import logging
-from typing import Optional
+import threading
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 
-from config import settings
-from config.constants import TIERS
-from signals.accuracy_tracker import get_accuracy_stats
+from config.contracts import CONTRACTS
+from signals.accuracy_tracker import get_accuracy_stats, reconcile_predictions
 from signals.formatter import format_signal_for_api
 from signals.signal_store import get_latest_signal_per_contract, get_latest_signals
-from web.auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["api"])
 
-
-# ── GET /api/v1/signals ──────────────────────────────────────────────────
+# Track pipeline status
+_pipeline_lock = threading.Lock()
+_pipeline_status = {"running": False, "last_error": None, "last_result": None}
 
 
 @router.get("/signals")
-async def list_signals(request: Request):
-    """
-    List latest signals (one per contract).
-
-    - Authenticated users with paid tiers see all contracts.
-    - Authenticated free users see top N signals (FREE_SIGNAL_LIMIT).
-    - Unauthenticated users see top N signals with limited fields.
-    """
-    user = await get_current_user(request)
-    tier = user["tier"] if user else "free"
-    limit = settings.FREE_SIGNAL_LIMIT
-
+async def list_signals():
+    """List latest signals (one per contract). Full data, no restrictions."""
     all_signals = get_latest_signal_per_contract()
     signals_list = list(all_signals.values())
-
-    # Tier-based access: free users only see a limited set
-    tier_config = TIERS.get(tier, TIERS["free"])
-    if tier_config.get("signal_limit") is not None:
-        signals_list = signals_list[: tier_config["signal_limit"]]
-
-    formatted = [format_signal_for_api(s, tier=tier) for s in signals_list]
-
-    return {
-        "signals": formatted,
-        "count": len(formatted),
-        "tier": tier,
-        "limited": tier_config.get("signal_limit") is not None,
-    }
-
-
-# ── GET /api/v1/signals/{contract} ──────────────────────────────────────
+    formatted = [format_signal_for_api(s) for s in signals_list]
+    return {"signals": formatted, "count": len(formatted)}
 
 
 @router.get("/signals/{contract}")
-async def get_contract_signals(
-    contract: str,
-    request: Request,
-    limit: int = 10,
-):
-    """
-    Get signals for a specific contract.
-
-    Auth required for full data; free tier gets limited fields.
-    """
-    user = await get_current_user(request)
-    tier = user["tier"] if user else "free"
-
-    # Free / unauth users can only query if this contract is in the top N
-    tier_config = TIERS.get(tier, TIERS["free"])
-    if tier_config.get("signal_limit") is not None:
-        all_signals = get_latest_signal_per_contract()
-        allowed_contracts = list(all_signals.keys())[: tier_config["signal_limit"]]
-        if contract not in allowed_contracts:
-            raise HTTPException(
-                status_code=403,
-                detail=f"Upgrade required to access {contract}. "
-                f"Free tier is limited to {tier_config['signal_limit']} contracts.",
-            )
-
-    # Clamp limit
+async def get_contract_signals(contract: str, limit: int = 10):
+    """Get signals for a specific contract."""
     limit = max(1, min(limit, 50))
-
     signals = get_latest_signals(contract=contract, limit=limit)
     if not signals:
         raise HTTPException(status_code=404, detail=f"No signals found for {contract}")
-
-    formatted = [format_signal_for_api(s, tier=tier) for s in signals]
-
-    return {
-        "contract": contract,
-        "signals": formatted,
-        "count": len(formatted),
-        "tier": tier,
-    }
-
-
-# ── GET /api/v1/accuracy ────────────────────────────────────────────────
+    formatted = [format_signal_for_api(s) for s in signals]
+    return {"contract": contract, "signals": formatted, "count": len(formatted)}
 
 
 @router.get("/accuracy")
 async def accuracy_stats():
-    """
-    Public accuracy statistics. No authentication required.
-    Returns Brier scores, calibration data, and per-contract breakdowns.
-    """
-    stats = get_accuracy_stats()
-    return stats
-
-
-# ── GET /api/v1/health ───────────────────────────────────────────────────
+    """Public accuracy statistics. Reconciles pending predictions first."""
+    try:
+        ticker_map = {cid: c["ticker"] for cid, c in CONTRACTS.items()}
+        reconcile_predictions(ticker_map)
+    except Exception as e:
+        logger.warning("Reconciliation failed: %s", e)
+    return get_accuracy_stats()
 
 
 @router.get("/health")
 async def health_check():
-    """
-    Health check endpoint. Returns basic service status.
-    """
+    """Health check endpoint."""
+    return {"status": "ok", "service": "junefly", "version": "1.0.0"}
+
+
+def _run_pipeline_thread():
+    """Run the signal pipeline in a background thread."""
+    try:
+        from signals.daily_runner import run
+        _pipeline_status["last_error"] = None
+        run(force=True)
+        _pipeline_status["last_result"] = "success"
+        logger.info("Pipeline run completed successfully")
+    except Exception as e:
+        _pipeline_status["last_error"] = str(e)
+        _pipeline_status["last_result"] = "failed"
+        logger.exception("Pipeline run failed: %s", e)
+    finally:
+        _pipeline_status["running"] = False
+
+
+@router.post("/run-pipeline")
+async def run_pipeline():
+    """Trigger signal generation. Runs in background, returns immediately."""
+    with _pipeline_lock:
+        if _pipeline_status["running"]:
+            return {"status": "already_running", "message": "Pipeline is already running."}
+        _pipeline_status["running"] = True
+
+    thread = threading.Thread(target=_run_pipeline_thread, daemon=True)
+    thread.start()
+
+    return {"status": "started", "message": "Pipeline started. Signals will appear shortly."}
+
+
+@router.get("/pipeline-status")
+async def pipeline_status():
+    """Check if the pipeline is currently running."""
     return {
-        "status": "ok",
-        "service": "signalfm-api",
-        "version": "1.0.0",
+        "running": _pipeline_status["running"],
+        "last_result": _pipeline_status["last_result"],
+        "last_error": _pipeline_status["last_error"],
     }

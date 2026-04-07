@@ -88,6 +88,28 @@ CONTRACTS = {
         "platform": "kalshi",
         "description": "Henry Hub natural gas futures settlement price",
     },
+    "SILVER": {
+        "ticker": "SI=F",
+        "name": "Silver",
+        "levels": lambda current: [round(current + d * 0.50, 2) for d in range(-4, 5)],
+        "horizons": [1, 5, 10, 20],
+        "horizon_labels": {1: "Tomorrow", 5: "1 Week", 10: "2 Weeks", 20: "1 Month"},
+        "covariates": {
+            "dynamic_numerical": {
+                "vix": "^VIX",
+                "dxy": "DX-Y.NYB",
+                "sp500": "^GSPC",
+                "gold": "GC=F",
+                "treasury_10y": "^TNX",
+                "oil": "CL=F",
+            },
+        },
+        "asset_class": "commodity",
+        "can_be_negative": False,
+        "max_daily_move_pct": 12.0,
+        "platform": "kalshi",
+        "description": "COMEX silver futures settlement price",
+    },
 }
 
 

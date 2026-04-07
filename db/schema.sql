@@ -1,4 +1,4 @@
--- SignalFM database schema (SQLite)
+-- Junefly database schema (SQLite)
 
 -- Signals: each pipeline run generates one row per contract
 CREATE TABLE IF NOT EXISTS signals (
@@ -39,42 +39,6 @@ CREATE TABLE IF NOT EXISTS predictions (
 CREATE INDEX IF NOT EXISTS idx_predictions_status ON predictions(settlement_status);
 CREATE INDEX IF NOT EXISTS idx_predictions_target ON predictions(target_trading_date);
 CREATE INDEX IF NOT EXISTS idx_predictions_contract ON predictions(contract);
-
--- Users
-CREATE TABLE IF NOT EXISTS users (
-    id TEXT PRIMARY KEY,
-    email TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL,
-    discord_id TEXT,
-    stripe_customer_id TEXT,
-    tier TEXT DEFAULT 'free',
-    api_key_hash TEXT UNIQUE,
-    api_key_prefix TEXT,         -- first 8 chars for identification
-    created_at TEXT DEFAULT (datetime('now')),
-    updated_at TEXT DEFAULT (datetime('now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-CREATE INDEX IF NOT EXISTS idx_users_api_key ON users(api_key_hash);
-CREATE INDEX IF NOT EXISTS idx_users_stripe ON users(stripe_customer_id);
-
--- Processed webhooks (idempotency)
-CREATE TABLE IF NOT EXISTS processed_webhooks (
-    event_id TEXT PRIMARY KEY,
-    event_type TEXT,
-    processed_at TEXT DEFAULT (datetime('now'))
-);
-
--- Sessions (for web auth)
-CREATE TABLE IF NOT EXISTS sessions (
-    id TEXT PRIMARY KEY,
-    user_id TEXT REFERENCES users(id),
-    csrf_token TEXT NOT NULL,
-    created_at TEXT DEFAULT (datetime('now')),
-    expires_at TEXT NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 
 -- Pipeline runs (for monitoring)
 CREATE TABLE IF NOT EXISTS pipeline_runs (

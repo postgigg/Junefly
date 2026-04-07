@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Accuracy — SignalFM{% endblock %}
+{% block title %}Accuracy — Junefly{% endblock %}
 
 {% block content %}
 <div class="container page-accuracy">
@@ -20,7 +20,7 @@
   {% endif %}
 
   <!-- Overview Stats -->
-  {% if stats.settled > 0 %}
+  {% if stats.total_predictions > 0 %}
   <div class="stats-row">
     <div class="stat-card">
       <span class="stat-value mono">{{ stats.total_predictions }}</span>
